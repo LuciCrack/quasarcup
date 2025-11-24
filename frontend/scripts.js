@@ -94,19 +94,43 @@ async function loadTournament() {
 function displayTournament(tournament) {
     const content = `
         <h1>${tournament.name}</h1>
+
         ${Object.entries(tournament.matches).map(([date, games]) => `
             <h3>Date ${Number(date) + 1}</h3>
             ${games.map(match => `
                 <div class="match">
-                    ${match.home_team.name} vs ${match.away_team.name}
-                    ${match.home_score ?? 0} - ${match.away_score ?? 0}
+                    ${match.home_team.name}
+                    <input 
+                        type="number" 
+                        class="score-input" 
+                        data-match-id="${match.id}" 
+                        data-team="home" 
+                        value="${match.home_score ?? ''}"
+                        min="0"
+                    >
+                    -
+                    <input 
+                        type="number" 
+                        class="score-input" 
+                        data-match-id="${match.id}" 
+                        data-team="away" 
+                        value="${match.away_score ?? ''}"
+                        min="0"
+                    >
+                    ${match.away_team.name}
                 </div>
             `).join('')}
         `).join('')}
+
+        <button id="saveScores">Save Changes</button>
     `;
 
     document.body.innerHTML = content;
+
+    // Add event listener AFTER page loads
+    document.getElementById("saveScores").addEventListener("click", saveScores);
 }
+
 
 // Load tournament if we're on the tournament page
 if (window.location.pathname.includes('tournament.html')) {
