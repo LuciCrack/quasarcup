@@ -103,18 +103,22 @@ function displayTournament(tournament) {
                     <input 
                         type="number" 
                         class="score-input" 
-                        data-match-id="${match.id}" 
+                        data-date="${date}"
+                        data-game="${match.game_idx}"
                         data-team="home" 
                         value="${match.home_score ?? ''}"
+                        data-original="${match.home_score ?? ''}"
                         min="0"
                     >
                     -
                     <input 
                         type="number" 
                         class="score-input" 
-                        data-match-id="${match.id}" 
+                        data-date="${date}"
+                        data-game="${match.game_idx}"
                         data-team="away" 
                         value="${match.away_score ?? ''}"
+                        data-original="${match.away_score ?? ''}"
                         min="0"
                     >
                     ${match.away_team.name}
@@ -129,6 +133,53 @@ function displayTournament(tournament) {
 
     // Add event listener AFTER page loads
     document.getElementById("saveScores").addEventListener("click", saveScores);
+}
+
+function saveScores() {
+    const inputs = document.querySelectorAll(".score-input");
+    const updatesMap = new Map();
+
+    inputs.forEach(input => {
+        const original = input.dataset.original;
+        const current = input.value;
+
+        // Skip if unchanged
+        if (original === current) return;
+
+        const dateIdx = Number(input.dataset.date);
+        const gameIdx = Number(input.dataset.game);
+        const team = input.dataset.team;
+        const value = current === "" ? null : Number(current);
+
+        const key = `${dateIdx}-${gameIdx}`;
+
+        if (!updatesMap.has(key)) {
+            updatesMap.set(key, {
+                date_idx: dateIdx,
+                game_idx: gameIdx,
+                home: null,
+                away: null,
+            });
+        }
+
+        const obj = updatesMap.get(key);
+        obj[team] = value;
+    });
+
+    const updates = Array.from(updatesMap.values());
+
+    console.log("Final payload for backend:", updates);
+
+    // TODO: send to your API
+    /*
+    fetch("/api/update-scores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+    });
+    */
+
+    alert("Scores saved!");
 }
 
 
