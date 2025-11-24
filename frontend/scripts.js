@@ -106,8 +106,8 @@ function displayTournament(tournament) {
                         data-date="${date}"
                         data-game="${match.game_idx}"
                         data-team="home" 
-                        value="${match.home_score ?? ''}"
-                        data-original="${match.home_score ?? ''}"
+                        value="${match.home ?? ''}"
+                        data-original="${match.home ?? ''}"
                         min="0"
                     >
                     -
@@ -117,8 +117,8 @@ function displayTournament(tournament) {
                         data-date="${date}"
                         data-game="${match.game_idx}"
                         data-team="away" 
-                        value="${match.away_score ?? ''}"
-                        data-original="${match.away_score ?? ''}"
+                        value="${match.away ?? ''}"
+                        data-original="${match.away ?? ''}"
                         min="0"
                     >
                     ${match.away_team.name}
@@ -135,7 +135,10 @@ function displayTournament(tournament) {
     document.getElementById("saveScores").addEventListener("click", saveScores);
 }
 
-function saveScores() {
+async function saveScores() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = JSON.stringify(urlParams.get('code').trim().replace(/^"|"$/g, ""));
+
     const inputs = document.querySelectorAll(".score-input");
     const updatesMap = new Map();
 
@@ -165,11 +168,20 @@ function saveScores() {
         obj[team] = value;
     });
 
-    const updates = Array.from(updatesMap.values());
+    const matches = Array.from(updatesMap.values());
 
-    console.log("Final payload for backend:", updates);
+    // If nothing changed, well what are you gonna do then
+    if (matches.length === 0) {
+        alert("No changes to save.");
+        return;
+    }
 
-    const response = await fetch(`${API_BASE}/api/update_match`, {
+    const updates = {
+        code: code,
+        matches: matches,
+    };
+
+    const response = await fetch(`${API_BASE}/api/update_match`, { // And pray to god nothing bad happens
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
