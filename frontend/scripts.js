@@ -140,10 +140,9 @@ function saveScores() {
     const updatesMap = new Map();
 
     inputs.forEach(input => {
+        // Skip if match unchanged
         const original = input.dataset.original;
         const current = input.value;
-
-        // Skip if unchanged
         if (original === current) return;
 
         const dateIdx = Number(input.dataset.date);
@@ -170,16 +169,13 @@ function saveScores() {
 
     console.log("Final payload for backend:", updates);
 
-    // TODO: send to your API
-    /*
-    fetch("/api/update-scores", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
+    const response = await fetch(`${API_BASE}/api/update_match`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates)
     });
-    */
-
-    alert("Scores saved!");
 }
 
 
