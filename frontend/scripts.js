@@ -95,7 +95,7 @@ function displayTournament(tournament) {
     const content = `
         <h1>${tournament.name}</h1>
         ${Object.entries(tournament.matches).map(([date, games]) => `
-            <h3>Date ${date}</h3>
+            <h3>Date ${Number(date) + 1}</h3>
             ${games.map(match => `
                 <div class="match">
                     ${match.home_team.name} vs ${match.away_team.name}
