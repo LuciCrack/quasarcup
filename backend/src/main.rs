@@ -92,9 +92,9 @@ async fn get_tournament(
 
 async fn update_match(
     State(db): State<SqlitePool>,
-    Json(input): Json<UpdateMatch>,
+    Json(input): Json<UpdateTournamentMatches>,
 ) -> axum::Json<bool> {
-    let result = Tournament::update_match_to_db(input, &db)
+    let result = Tournament::update_matches_to_db(input, &db)
         .await
         .expect("Failed to update database");
 
@@ -167,9 +167,15 @@ pub struct CreateTournamentInput {
 
 #[derive(Deserialize)]
 pub struct UpdateMatch {
-    code: String,
     game_idx: i32,
     date_idx: i32,
-    home: i32,
-    away: i32,
+    home: Option<i32>,
+    away: Option<i32>,
 }
+
+#[derive(Deserialize)]
+pub struct UpdateTournamentMatches {
+    code: String,
+    matches: Vec<UpdateMatch>,
+}
+

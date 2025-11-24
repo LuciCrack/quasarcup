@@ -6,7 +6,7 @@ use std::{
     vec,
 };
 
-use super::UpdateMatch;
+use super::UpdateTournamentMatches;
 
 pub enum TeamRole {
     Home,
@@ -326,31 +326,44 @@ impl Tournament {
         Ok(tournament_id)
     }
 
-    pub async fn update_match_to_db(
-        update: UpdateMatch,
+    pub async fn update_matches_to_db(
+        update: UpdateTournamentMatches,
         db: &SqlitePool,
     ) -> Result<bool, sqlx::Error> {
-        if let Some(id) = Tournament::get_id(update.code, &db).await {
-            // Query and update match
-            let res = sqlx::query!(
-                "UPDATE games
-                 SET home_score = ?, away_score = ?
+        let tournament_id = match Tournament::get_id(update.code, db).await {
+            Some(id) => id,
+            None => return Ok(false),
+        };
+
+        let mut transaction = db.begin().await?;
+
+        for match_update in update.matches {
+            // Skip if no scores to update
+            if match_update.home.is_none() && match_update.away.is_none() {
+                continue;
+            }
+
+            // Use COALESCE to only update provided scores, keep existing for None
+            let result = sqlx::query!(
+                "UPDATE games SET 
+                 home_score = COALESCE(?, home_score),
+                 away_score = COALESCE(?, away_score)
                  WHERE tournament_id = ? AND date_idx = ? AND game_idx = ?",
-                update.home,
-                update.away,
-                id,
-                update.date_idx,
-                update.game_idx
+                match_update.home,
+                match_update.away,
+                tournament_id,
+                match_update.date_idx,
+                match_update.game_idx
             )
-            .execute(db)
+            .execute(&mut *transaction)
             .await?;
 
-            // rows_affected > 0 means we actually updated something
-            Ok(res.rows_affected() > 0)
-        } else {
-            // tournament not found
-            Ok(false)
+            info!("Updated {} rows for match ({}, {})", 
+                result.rows_affected(), match_update.date_idx, match_update.game_idx);
         }
+
+        transaction.commit().await?;
+        Ok(true)
     }
 }
 
@@ -386,6 +399,7 @@ pub fn create_matches(mut teams: Vec<Team>) -> BTreeMap<usize, Vec<Game>> {
             // Compiler will tell you "unneeded late initialization" or something..
             // Ignore it, it is needed :D
             let game;
+
             if is_pair(date_idx) {
                 game = Game::new(
                     teams[game_idx].clone(),
