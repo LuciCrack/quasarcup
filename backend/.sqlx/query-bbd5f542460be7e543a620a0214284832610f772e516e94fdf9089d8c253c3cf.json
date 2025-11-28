@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE games SET \n                 home_score = COALESCE(?, home_score),\n                 away_score = COALESCE(?, away_score)\n                 WHERE tournament_id = ? AND date_idx = ? AND game_idx = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "bbd5f542460be7e543a620a0214284832610f772e516e94fdf9089d8c253c3cf"
+}

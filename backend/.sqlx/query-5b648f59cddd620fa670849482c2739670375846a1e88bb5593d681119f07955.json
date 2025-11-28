@@ -1,0 +1,32 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT \n                t.id as tournament_id,\n                t.name as tournament_name,\n                team.name as team_name\n            FROM tournaments t\n            LEFT JOIN teams team ON t.id = team.tournament_id\n            WHERE t.code = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "tournament_id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "tournament_name",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "team_name",
+        "ordinal": 2,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5b648f59cddd620fa670849482c2739670375846a1e88bb5593d681119f07955"
+}

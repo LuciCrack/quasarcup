@@ -1,0 +1,50 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT \n                g.date_idx, \n                g.game_idx, \n                g.home_score, \n                g.away_score,\n                ht.name as home_team_name,\n                at.name as away_team_name\n            FROM games g\n            JOIN teams ht ON g.home_team_id = ht.id\n            JOIN teams at ON g.away_team_id = at.id\n            WHERE g.tournament_id = ?\n            ORDER BY g.date_idx, g.game_idx",
+  "describe": {
+    "columns": [
+      {
+        "name": "date_idx",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "game_idx",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "home_score",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "away_score",
+        "ordinal": 3,
+        "type_info": "Integer"
+      },
+      {
+        "name": "home_team_name",
+        "ordinal": 4,
+        "type_info": "Text"
+      },
+      {
+        "name": "away_team_name",
+        "ordinal": 5,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2a8b8607e5873a0667296e585d64d67ec2b3b97c430a6e74eee537b4668f0778"
+}
