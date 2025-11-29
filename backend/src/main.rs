@@ -6,11 +6,13 @@ use axum::{
     http::{self, header},
     routing::post,
 };
-use log::info;
+use dotenvy::dotenv;
+use log::{info, warn};
 use rand::Rng;
 use serde::Deserialize;
 use sqlx::{SqlitePool, sqlite::SqlitePoolOptions};
 use std::net::SocketAddr;
+use std::time::Duration;
 use tower_http::{
     cors::{Any, CorsLayer},
     services::ServeDir,
@@ -23,6 +25,9 @@ use tournament::Tournament;
 async fn main() {
     init_tracing();
 
+    // Load .env file for local development
+    dotenv().ok();
+
     // add a Cross-Origin Resource Sharing (cors) middleware
     let cors = CorsLayer::new()
         .allow_origin(Any) // Anyone can access the app
@@ -30,13 +35,30 @@ async fn main() {
         .allow_headers([header::CONTENT_TYPE]);
 
     // Create database
+    let url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
+        warn!("DATABASE_URL enviroment variable not set, back to default");
+        "sqlite:data/quasarcup.db".to_string()
+    });
+    info!("Using database URL: {}", url);
+
     let db = SqlitePoolOptions::new()
         .max_connections(10)
-        .connect("sqlite://quasarcup.db")
+        .acquire_timeout(Duration::from_secs(30))
+        .connect(&url).await
+        .expect("Failed to connect to database pool");
+
+    // Migrate database
+    sqlx::migrate!("./migrations")
+        .run(&db)
         .await
-        .expect("Failed to connect to database");
+        .expect("Failed to run migrations");
 
     // Build the application with routes
+    let frontend_path = std::env::var("FRONTEND_PATH").unwrap_or_else(|_| {
+        warn!("FRONTEND_PATH enviroment variable not set, using default");
+        "/app/frontend".to_string()
+    });
+
     let app = Router::new()
         .nest(
             "/api",
@@ -51,10 +73,10 @@ async fn main() {
         .with_state(db.clone())
         .layer(cors)
         // Fallback to index.html for client-side routing
-        .fallback_service(ServeDir::new("../frontend").append_index_html_on_directories(true));
+        .fallback_service(ServeDir::new(frontend_path).append_index_html_on_directories(true));
 
     // Tcp Listener
-    let address = SocketAddr::from(([127, 0, 0, 1], 8000));
+    let address = SocketAddr::from(([0, 0, 0, 0], 8000));
     let listener = tokio::net::TcpListener::bind(address).await.unwrap();
 
     info!("Open server on: http://{}", address);
