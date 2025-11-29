@@ -49,16 +49,17 @@ async fn main() {
 
     // Migrate database
     sqlx::migrate!("./migrations")
-        .run(&db)
-        .await
+        .run(&db).await
         .expect("Failed to run migrations");
 
-    // Build the application with routes
+    // Set frontend path from environment variable
     let frontend_path = std::env::var("FRONTEND_PATH").unwrap_or_else(|_| {
         warn!("FRONTEND_PATH enviroment variable not set, using default");
         "/app/frontend".to_string()
     });
+    info!("Using frontend path: {}", frontend_path);
 
+    // Build the application with routes
     let app = Router::new()
         .nest(
             "/api",
