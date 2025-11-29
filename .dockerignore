@@ -1,0 +1,14 @@
+.git
+.gitignore
+.gitlab-ci.yml
+*.md
+
+Dockerfile
+docker-compose.yml
+
+/target
+
+.env
+justfile
+
+/backend/quasarcup.db
