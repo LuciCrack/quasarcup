@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 axum = { version = "0.8.4", features = ["macros"]}
+dotenvy = "0.15.7"
 hyper = { version = "1.6.0", features = ["full"]}
 log = "0.4.28"
 rand = "0.9.1"
