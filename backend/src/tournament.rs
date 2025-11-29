@@ -5,6 +5,7 @@ use std::{
     collections::{BTreeMap, HashMap},
     vec,
 };
+use rand::prelude::*;
 
 use super::UpdateTournamentMatches;
 
@@ -381,6 +382,8 @@ pub fn create_matches(mut teams: Vec<Team>) -> BTreeMap<usize, Vec<Game>> {
     // One way, Free For All using Round-Robin algorithm
     // For more information on Round-Robin for sports visit
     // https://medium.com/coinmonks/sports-scheduling-simplified-the-power-of-the-rotation-algorithm-in-round-robin-tournament-eedfbd3fee8e
+    
+    let mut rng = rand::rng();
 
     // Free date if not pair amount of teams
     let mut len = teams.len();
@@ -388,6 +391,7 @@ pub fn create_matches(mut teams: Vec<Team>) -> BTreeMap<usize, Vec<Game>> {
         teams.push(Team::new(String::from("FREE")));
         len = teams.len();
     }
+    teams.shuffle(&mut rng);
 
     // How many dates there will be
     let date_num = len - 1;
