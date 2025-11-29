@@ -1,0 +1,20 @@
+services:
+  api:
+    image: lupici/quasarcup
+    environment:
+      DATABASE_URL: "sqlite:data/quasarcup.db"
+      FRONTEND_PATH: "/app/frontend"
+      RUST_LOG: "info"
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - db_data:/app/data
+    user: "1001:1001"
+    restart: unless-stopped
+
+volumes:
+  db_data:
+    driver: local
